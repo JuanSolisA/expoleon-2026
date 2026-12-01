@@ -1247,7 +1247,8 @@ const GO = {
   "v-ep-informatica":[["v-ep-carpinteria", -24, -5], ["v-ep-hall", 6, -9]],
   "v-ep-cnc":[["v-ep-esc-hall", 31, -2]],
   "v-ep-carpinteria":[["v-ep-informatica", -4, -4], ["v-ep-hall", -39, -9]],
-  "v-nave-torneria":[["v-hall", -56, -9], ["v-nave-soldadura", 148, -3]]
+  "v-nave-torneria":[["v-hall", -56, -9], ["v-nave-soldadura", 148, -3]],
+  "v-nave-soldadura":[["v-nave-torneria", 16, -18], ["v-hall", 3, -10]]
 };
 const panoById = id => PANOS.find(x => x.id === id);
 const yawNorm = a => ((a + 540) % 360) - 180;
