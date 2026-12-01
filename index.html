@@ -334,6 +334,142 @@ h3{font-family:var(--f-mono);font-weight:500;font-size:11px;letter-spacing:.08em
 .welcome .wopt small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}
 .welcome .wx{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:none;color:var(--muted);font-size:22px;cursor:pointer}
 @media(max-width:760px){.welcome{bottom:calc(76px + env(safe-area-inset-bottom))}}
+/* ============ Recorrido 360° primero (HUD) ============
+   Ideas tomadas de componentes de 21st.dev (dock flotante y navegación con "luz"),
+   reescritas en CSS sin React. Minimapa estilo radar de videojuego, con los colores del colegio. */
+:root{--hud:rgba(9,20,36,.62);--hud-2:rgba(9,20,36,.82);--hud-line:rgba(255,255,255,.14);--mostaza:#FFD15E;--bordo:#A4282F;--azul:#133D6B}
+#pano{background:#000}
+#pano header{position:absolute;z-index:6;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;border:0;background:none;padding:0;gap:8px;align-items:flex-start;pointer-events:none}
+#pano header>*{pointer-events:auto}
+#pano header .tx{flex:0 1 auto;max-width:min(560px,60vw);background:var(--hud);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--hud-line);border-radius:16px;padding:9px 14px 10px;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+#pano header .tx .flab{display:inline-flex;align-items:center;gap:6px;font:700 11px/1 var(--f-body);letter-spacing:.02em;color:var(--mostaza);margin-bottom:4px}
+#pano header .tx .flab i{width:7px;height:7px;border-radius:50%;background:var(--mostaza);box-shadow:0 0 10px var(--mostaza)}
+#pano header b{color:#fff;font-size:clamp(17px,2.2vw,22px)}
+#pano header small{color:rgba(255,255,255,.78);font-family:var(--f-body);font-size:13px}
+#pano header .sp{flex:1}
+.hbtn{display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--hud-line);background:var(--hud);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;font:700 14px/1 var(--f-body);cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:transform .15s,background .15s}
+.hbtn:hover{background:var(--hud-2);transform:translateY(-1px)}
+.hbtn:focus-visible,.dock button:focus-visible,.mini:focus-visible,.tsheet button:focus-visible{outline:3px solid var(--mostaza);outline-offset:2px}
+.hbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hbtn.on{background:var(--mostaza);color:#1b1300;border-color:var(--mostaza)}
+.hbtn .n{min-width:20px;height:20px;border-radius:99px;background:var(--mostaza);color:#1b1300;font-size:12px;display:inline-grid;place-items:center;padding:0 5px}
+.hbtn.on .n{background:#1b1300;color:var(--mostaza)}
+#panoVidBtn{height:44px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#pano .view{position:absolute;inset:0}
+#pano footer{display:none}
+.pnlm-controls-container{display:none}
+
+/* dock inferior */
+.dock{position:absolute;z-index:6;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px;border-radius:22px;background:var(--hud);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--hud-line);box-shadow:0 14px 40px rgba(0,0,0,.35);color:#fff}
+.dock button{height:52px;min-width:52px;border-radius:16px;border:0;background:transparent;color:#fff;font:700 14px/1.15 var(--f-body);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;transition:transform .18s cubic-bezier(.2,.8,.2,1),background .15s}
+.dock button:hover{background:rgba(255,255,255,.1)}
+@media (hover:hover){.dock .nav:hover{transform:scale(1.08)}}
+.dock svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dock .nav.next{background:var(--mostaza);color:#1b1300;padding:0 18px}
+.dock .nav.next:hover{background:#ffdc80}
+.dock .nav:disabled{opacity:.35;cursor:default;transform:none}
+.dock .where{flex-direction:column;align-items:flex-start;gap:2px;min-width:150px;max-width:260px;text-align:left}
+.dock .where small{font:600 11px/1 var(--f-mono);color:rgba(255,255,255,.7)}
+.dock .where span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dock .prog{position:absolute;left:14px;right:14px;bottom:3px;height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;pointer-events:none}
+.dock .prog i{display:block;height:100%;background:var(--mostaza);transition:width .35s}
+.dock .sep{width:1px;height:30px;background:var(--hud-line);margin:0 2px}
+/* pisos con "luz" debajo del activo */
+.floors{display:flex;gap:2px}
+.floors button{position:relative;min-width:44px;height:44px;padding:0;border-radius:12px;font:800 15px/1 var(--f-display)}
+.floors button[aria-pressed="true"]{color:var(--mostaza)}
+.floors button[aria-pressed="true"]::after{content:"";position:absolute;left:8px;right:8px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--mostaza);box-shadow:0 0 14px 3px rgba(255,209,94,.7)}
+.floors button[aria-pressed="true"]::before{content:"";position:absolute;inset:3px 6px auto;height:26px;background:linear-gradient(rgba(255,209,94,.28),transparent);clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);pointer-events:none}
+
+/* minimapa tipo radar */
+.mini{position:absolute;z-index:6;left:18px;bottom:calc(46px + env(safe-area-inset-bottom,0px));width:178px;height:178px;border-radius:50%;padding:0;border:0;background:none;cursor:pointer}
+.mini .ring{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 40%,#16314f,#081525 70%);box-shadow:0 0 0 3px rgba(255,255,255,.9),0 0 0 6px rgba(9,20,36,.55),0 14px 36px rgba(0,0,0,.5);overflow:hidden}
+.mini .tilt{position:absolute;inset:-12%;transform:perspective(420px) rotateX(26deg) translateY(6%);transform-origin:50% 55%}
+.mini svg{width:100%;height:100%;display:block}
+.mini .glare{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 18%,rgba(255,255,255,.18),transparent 45%);pointer-events:none}
+.mini .me{position:absolute;left:50%;top:52%;width:22px;height:22px;margin:-11px 0 0 -11px;filter:drop-shadow(0 0 6px rgba(255,209,94,.9))}
+.mini .north{position:absolute;left:50%;top:50%;width:0;height:0}
+.mini .north b{position:absolute;left:-11px;top:-100px;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--azul);font:800 12px/22px var(--f-display);text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.mini .lbl{position:absolute;left:50%;bottom:-30px;max-width:240px;overflow:hidden;text-overflow:ellipsis;transform:translateX(-50%);white-space:nowrap;background:var(--hud-2);color:#fff;font:700 12px/1 var(--f-body);padding:6px 10px;border-radius:99px;border:1px solid var(--hud-line)}
+.mini .lbl em{font-style:normal;color:var(--mostaza)}
+.mini .exp{position:absolute;right:-6px;top:-6px;width:32px;height:32px;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.4);border-radius:50%;background:var(--hud-2);border:1px solid var(--hud-line);display:grid;place-items:center;color:#fff}
+.mini .exp svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.mz{fill:#1c3654;stroke:#2f5379;stroke-width:var(--sw)}
+.mz.circ{fill:#21405f}
+.mz.serv{fill:#15293f}
+.mz.expo{fill:rgba(255,209,94,.24);stroke:#e8b93a}
+.mz.cur{fill:rgba(164,40,47,.62);stroke:#ff7a7a}
+.mdot{fill:#8fd3ff;stroke:#081525;stroke-width:var(--sw)}
+.mlink{stroke:rgba(143,211,255,.35);stroke-width:var(--sw);stroke-dasharray:calc(var(--sw)*3) calc(var(--sw)*3);fill:none}
+.cone{fill:url(#coneg)}
+
+/* mapa grande dentro del recorrido */
+.tmap,.tinfo,.tplaces{position:absolute;z-index:8;inset:0;display:grid;place-items:center;padding:16px;background:rgba(4,10,20,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.tsheet{width:min(1100px,100%);max-height:calc(100% - 20px);display:flex;flex-direction:column;background:#0d1b2e;color:#fff;border:1px solid var(--hud-line);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.5);overflow:hidden}
+.tsheet .th{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 18px;border-bottom:1px solid var(--hud-line)}
+.tsheet .th b{flex:1;font:800 20px/1.15 var(--f-display)}
+.tsheet .th small{display:block;font:600 12px/1.2 var(--f-body);color:rgba(255,255,255,.7)}
+.tsheet .x{width:44px;height:44px;border-radius:12px;border:1px solid var(--hud-line);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;font-size:22px;line-height:1}
+.tsheet .bd{overflow:auto;padding:14px 18px 18px}
+.tmap .tsheet{height:min(760px,100%)}
+.tmap .bd{flex:1;position:relative;padding:0;overflow:hidden;background:radial-gradient(circle at 50% 40%,#13294a,#071322 75%)}
+#tMapSvg{position:absolute;inset:0;width:100%;height:100%}
+.tmap .tabs{display:flex;gap:4px}
+.tmap .tabs button{min-width:44px;height:40px;border-radius:10px;border:1px solid var(--hud-line);background:rgba(255,255,255,.06);color:#fff;font:800 14px/1 var(--f-display);cursor:pointer}
+.tmap .tabs button[aria-pressed="true"]{background:var(--mostaza);color:#1b1300;border-color:var(--mostaza)}
+.tmap .zl2{font:700 var(--fs) var(--f-body);fill:rgba(255,255,255,.8);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#0d1b2e;stroke-width:calc(var(--sw)*3);pointer-events:none}
+.tmap .pdot{cursor:pointer}
+.tmap .pdot circle{fill:#8fd3ff;stroke:#fff;stroke-width:var(--sw)}
+.tmap .pdot:hover circle,.tmap .pdot:focus circle{fill:var(--mostaza)}
+.tmap .pdot.cur circle{fill:var(--bordo);stroke:var(--mostaza)}
+.tmap .foot{padding:10px 18px;border-top:1px solid var(--hud-line);display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:rgba(255,255,255,.75)}
+.tmap .foot .hbtn{height:40px;margin-left:auto}
+.tinfo .tsheet{width:min(560px,100%)}
+.tinfo .expocard{background:rgba(255,255,255,.05);border-color:var(--hud-line);color:#fff}
+.tinfo .expocard small,.tinfo .expocard .doc,.tinfo .expocard .soon{color:rgba(255,255,255,.72)}
+.tinfo .yr{background:rgba(255,209,94,.16);color:var(--mostaza);border-color:transparent}
+.tinfo .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tplaces .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.tplaces h3{font:800 14px/1 var(--f-display);color:var(--mostaza);margin:16px 0 10px}
+.tplaces h3:first-child{margin-top:2px}
+.pcard{position:relative;display:block;width:100%;border:1px solid var(--hud-line);border-radius:14px;overflow:hidden;background:#0a1626;color:#fff;cursor:pointer;padding:0;text-align:left;transition:transform .15s,border-color .15s}
+.pcard:hover{transform:translateY(-2px);border-color:var(--mostaza)}
+.pcard img{display:block;width:100%;aspect-ratio:9/5;object-fit:cover}
+.pcard span{display:block;padding:8px 10px 9px;font:700 13px/1.25 var(--f-body)}
+.pcard small{position:absolute;left:8px;top:8px;background:var(--hud-2);border-radius:99px;padding:3px 8px;font:700 11px/1 var(--f-mono)}
+.pcard[aria-current="true"]{border-color:var(--mostaza);box-shadow:0 0 0 2px var(--mostaza)}
+.pcard[aria-current="true"] small{background:var(--mostaza);color:#1b1300}
+
+/* flechas dentro de la foto */
+.go-hs .go-dot{background:rgba(9,20,36,.55);border:3px solid var(--mostaza);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 0 0 4px rgba(255,209,94,.18),0 6px 16px rgba(0,0,0,.4)}
+.go-hs .go-dot svg{stroke:var(--mostaza)}
+.go-hs .go-lbl{background:var(--hud-2);border:1px solid var(--hud-line)}
+
+/* primera vez */
+.thint{position:absolute;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 22px;border-radius:20px;background:var(--hud-2);color:#fff;text-align:center;font:600 15px/1.35 var(--f-body);border:1px solid var(--hud-line);pointer-events:none;transition:opacity .4s}
+.thint svg{width:56px;height:56px;fill:none;stroke:var(--mostaza);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:sway 2.2s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:translateX(-14px)}50%{transform:translateX(14px)}}
+.thint.out{opacity:0}
+
+@media (max-width:760px){
+  #pano header .tx{max-width:none;flex:1;padding:8px 12px}
+  #pano header .sp{display:none}
+  .hbtn .t,#panoVidBtn .vt{display:none}
+  .hbtn{padding:0 11px}
+  .mini{width:118px;height:118px;left:10px;bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  .mini .north b{top:-68px}
+  .mini .lbl{bottom:-26px;font-size:11px}
+  .dock{left:8px;right:8px;transform:none;justify-content:space-between;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  .dock .where{min-width:0;flex:1;max-width:none}
+  .dock .nav.next .t{display:none}
+  .floors{position:absolute;right:0;bottom:calc(100% + 12px);flex-direction:column;gap:4px;padding:4px;border-radius:16px;background:var(--hud);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--hud-line)}
+  .dock .sep{display:none}
+  .tmap,.tinfo,.tplaces{padding:0;place-items:end stretch}
+  .tsheet{border-radius:22px 22px 0 0;max-height:88%}
+  .tmap .tsheet{height:88%}
+  .tsheet .th b{font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){.thint svg{animation:none}.dock button,.pcard,.hbtn{transition:none}}
 </style>
 </head>
 <body data-view="map" data-sheet="closed">
@@ -437,16 +573,7 @@ h3{font-family:var(--f-mono);font-weight:500;font-size:11px;letter-spacing:.08em
   </aside>
 </main>
 
-<div class="welcome" id="welcome" role="dialog" aria-labelledby="wTitle" hidden>
-  <button type="button" class="wx" id="wx" aria-label="Cerrar">×</button>
-  <h2 id="wTitle">¡Bienvenidos a la Muestra!</h2>
-  <p>¿Qué querés hacer? <span class="wtip">Si ves un cartel con QR, escanealo y te marca dónde estás.</span></p>
-  <div class="wopts">
-    <button type="button" class="wopt" data-w="expos"><svg aria-hidden="true" style="color:var(--expo)"><use href="#i-list"/></svg><span>Buscar qué expone un curso<small>Elegí el año de tu hijo o hija</small></span></button>
-    <button type="button" class="wopt" data-w="map"><svg aria-hidden="true" style="color:var(--route)"><use href="#i-map"/></svg><span>Ver el mapa del colegio<small>Taller, galería, María Auxiliadora y 2.º piso</small></span></button>
-    <button type="button" class="wopt" data-w="vistas"><svg aria-hidden="true" style="color:var(--cam)"><use href="#i-cam"/></svg><span>Recorrido 360°<small>Mirá los espacios como si estuvieras ahí</small></span></button>
-  </div>
-</div>
+
 <nav class="bottomnav" aria-label="Secciones">
   <button type="button" data-nav="map" aria-current="page"><svg aria-hidden="true"><use href="#i-map"/></svg>Mapa</button>
   <button type="button" data-nav="expos"><svg aria-hidden="true"><use href="#i-list"/></svg>Expositores</button>
@@ -1393,23 +1520,231 @@ window.addEventListener("hashchange", fromHash);
 
 fillSelects(); renderExpos(); measure(); drawFloor("pb"); renderFicha(); computeRoute(); fromHash();
 
-/* ---------- bienvenida (vista previa): solo si se entra sin #lugar ---------- */
+/* ============ Recorrido 360° primero ============ */
+const TOUR_ORDER = ["v-hall-principal","v-entrada-esc4","v-hall","v-nave-torneria","v-nave-soldadura",
+  "v-ep-esc","v-ep-hall","v-ep-carpinteria","v-ep-informatica","v-ep-automatizacion","v-ep-esc-hall","v-ep-cnc",
+  "v-p1-hall","v-lab","v-mediciones","v-instalaciones","v-plc-2","v-lab-robots","v-lab-grande","v-auditorio","v-p1-mural","v-p1-patio",
+  "v-p2-llegada","v-p2-hall","v-p2-quimica","v-p2-alimentos","v-huerta"];
+const TOUR = TOUR_ORDER.filter(id => panoById(id) && panoById(id).img);
+PANOS.filter(p => p.img && !TOUR.includes(p.id)).forEach(p => TOUR.push(p.id));
+const zoneOfPano = p => byId[p.zone];
+const panoZones = p => [p.zone, ...(p.also || [])];
+
+/* Orientación de cada foto respecto del plano: se deduce de las flechas.
+   Cada flecha dice hacia dónde está la otra foto en la imagen (yaw) y el plano dice hacia dónde está en el edificio. */
+const bearing = (a, b) => Math.atan2(b.x - a.x, -(b.y - a.y)) * 180 / Math.PI;
+const NORTH = {};
+for (const p of PANOS) {
+  let sx = 0, sy = 0, n = 0;
+  for (const [t, y] of GO[p.id] || []) {
+    const q = panoById(t); if (!q || q.f !== p.f) continue;
+    const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < 30) continue;
+    const o = (bearing(p, q) - y) * Math.PI / 180, w = Math.sqrt(d);
+    sx += Math.cos(o) * w; sy += Math.sin(o) * w; n++;
+  }
+  NORTH[p.id] = n ? Math.atan2(sy, sx) * 180 / Math.PI : null;
+}
+
+const SVGNS = "http://www.w3.org/2000/svg";
+function floorShapes(f, cls = "mz", curZones = []) {
+  return ZONES.filter(z => z.f === f && POLY[z.id]).map(z =>
+    `<polygon class="${cls} ${z.kind}${curZones.includes(z.id) ? " cur" : ""}" points="${POLY[z.id].map(p => p.join(",")).join(" ")}"/>`).join("");
+}
+function floorLinks(f) {
+  const seen = new Set(); let s = "";
+  for (const p of PANOS.filter(p => p.f === f && p.img)) for (const [t] of GO[p.id] || []) {
+    const q = panoById(t); if (!q || q.f !== f) continue;
+    const k = [p.id, t].sort().join(); if (seen.has(k)) continue; seen.add(k);
+    s += `<line class="mlink" x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`;
+  }
+  return s;
+}
+const ICON_T = {
+  info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+  map:'<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
+  grid:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  prev:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+  next:'<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+  exit:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  expand:'<svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>',
+  drag:'<svg viewBox="0 0 64 64"><path d="M22 30V14a4 4 0 0 1 8 0v14M30 26v-4a4 4 0 0 1 8 0v6M38 28a4 4 0 0 1 8 0v8c0 10-6 18-16 18h-2c-6 0-10-3-13-8l-7-12a4 4 0 0 1 7-4l5 7V30"/><path d="M8 12l-4 4 4 4M56 12l4 4-4 4"/></svg>'
+};
+
+/* ---- armado del HUD ---- */
 (() => {
-  const w = document.getElementById("welcome"); if (!w || location.hash.length > 1) return;
-  const KEY = "bienvenida-vista"; try { if (localStorage.getItem(KEY)) return; } catch (e) {}
-  const close = () => { w.hidden = true; try { localStorage.setItem(KEY, "1"); } catch (e) {} document.removeEventListener("pointerdown", outside, true); };
-  const outside = e => { if (!w.contains(e.target)) close(); };
-  w.addEventListener("click", e => {
-    if (e.target.closest("#wx")) return close();
-    const b = e.target.closest("[data-w]"); if (!b) return; close();
-    const k = b.dataset.w;
-    if (k === "expos") { if (isPhone()) goView("expos"); else setTab("expos"); }
-    if (k === "vistas") openPano(panoById("v-hall-principal") ? "v-hall-principal" : PANOS[0].id);
-  });
-  window.addEventListener("hashchange", close);
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && !w.hidden) close(); });
-  setTimeout(() => { w.hidden = false; document.addEventListener("pointerdown", outside, true); }, 400);
+  const head = $("#pano header"), view = $("#pano .view");
+  const tx = head.querySelector(".tx");
+  tx.insertAdjacentHTML("afterbegin", `<div class="flab"><i></i><span id="tFloor"></span></div>`);
+  tx.insertAdjacentHTML("afterend", `<span class="sp"></span>`);
+  $("#panoMap").hidden = true;
+  $("#panoVidBtn").className = "hbtn"; $("#panoVidBtn").style.background = "var(--bordo)";
+  head.insertBefore(Object.assign(document.createElement("button"), {type:"button", id:"tInfoBtn", className:"hbtn", innerHTML:`${ICON_T.info}<span class="t">Qué se expuso</span><span class="n" id="tInfoN" hidden></span>`}), $("#panoClose"));
+  head.insertBefore(Object.assign(document.createElement("button"), {type:"button", id:"tMapBtn", className:"hbtn", innerHTML:`${ICON_T.map}<span class="t">Mapa</span>`}), $("#panoClose"));
+  const cl = $("#panoClose"); cl.className = "hbtn"; cl.innerHTML = `${ICON_T.exit}<span class="t">Salir</span>`; cl.setAttribute("aria-label", "Salir del recorrido al mapa con fichas");
+  view.insertAdjacentHTML("beforeend", `
+    <button type="button" class="mini" id="tMini" aria-label="Abrir el mapa del piso">
+      <span class="ring"><span class="tilt"><svg id="tMiniSvg" aria-hidden="true"></svg></span><span class="glare"></span>
+</span>
+      <span class="exp">${ICON_T.expand}</span>
+      <span class="lbl" id="tMiniLbl"></span>
+    </button>
+    <nav class="dock" aria-label="Recorrido guiado">
+      <button type="button" class="nav prev" id="tPrev" aria-label="Lugar anterior">${ICON_T.prev}</button>
+      <button type="button" class="where" id="tWhere" aria-label="Ver todos los lugares"><small id="tCount"></small><span id="tNext"></span></button>
+      <button type="button" class="nav next" id="tNextBtn" aria-label="Siguiente lugar"><span class="t">Siguiente</span>${ICON_T.next}</button>
+      <span class="sep"></span>
+      <div class="floors" id="tFloors" role="group" aria-label="Piso">${ORDER.map(f => `<button type="button" data-f="${f}" aria-label="${FLOORS[f].label}" aria-pressed="false">${FLOORS[f].key}</button>`).join("")}</div>
+      <span class="prog"><i id="tProg"></i></span>
+    </nav>
+    <div class="tmap" id="tMap" hidden role="dialog" aria-modal="true" aria-labelledby="tMapT"><div class="tsheet">
+      <div class="th"><b id="tMapT">Mapa</b><div class="tabs" id="tMapTabs">${ORDER.map(f => `<button type="button" data-f="${f}" aria-pressed="false">${FLOORS[f].key}</button>`).join("")}</div><button type="button" class="x" data-x aria-label="Cerrar">×</button></div>
+      <div class="bd"><svg id="tMapSvg" role="group" aria-label="Plano con los puntos del recorrido"></svg></div>
+      <div class="foot"><span>Tocá un punto para ir a esa vista 360°.</span><button type="button" class="hbtn" id="tFicha">${ICON_T.info}<span>Fichas de cada espacio</span></button></div>
+    </div></div>
+    <div class="tinfo" id="tInfo" hidden role="dialog" aria-modal="true" aria-labelledby="tInfoT"><div class="tsheet">
+      <div class="th"><b id="tInfoT"></b><button type="button" class="x" data-x aria-label="Cerrar">×</button></div>
+      <div class="bd" id="tInfoBd"></div>
+    </div></div>
+    <div class="tplaces" id="tPlaces" hidden role="dialog" aria-modal="true" aria-labelledby="tPlT"><div class="tsheet">
+      <div class="th"><b id="tPlT">Todos los lugares<small>${TOUR.length} vistas 360° · tocá una para ir</small></b><button type="button" class="x" data-x aria-label="Cerrar">×</button></div>
+      <div class="bd">${ORDER.map(f => { const ps = TOUR.map(panoById).filter(p => p.f === f); return ps.length ? `<h3>${FLOORS[f].label}</h3><div class="grid">${ps.map(p => `<button type="button" class="pcard" data-pano="${p.id}"><img src="${p.img.replace("360/", "360/t/")}" alt="" loading="lazy"><small>${TOUR.indexOf(p.id) + 1}</small><span>${esc(p.name)}</span></button>`).join("")}</div>` : ""; }).join("")}</div>
+    </div></div>
+    <div class="thint" id="tHint" hidden>${ICON_T.drag}<span>Arrastrá para mirar alrededor.<br>Tocá las flechas o «Siguiente» para avanzar.</span></div>`);
 })();
+
+/* ---- minimapa ---- */
+let miniFloor = null, miniP = null, lastH = null;
+const miniR = f => Math.max(FLOORS[f].w, FLOORS[f].h) * (f === "p2" ? .32 : f === "p1" ? .16 : .2);
+function miniBuild(p) {
+  const f = p.f, R = miniR(f), sw = R / 90, svg = $("#tMiniSvg");
+  svg.setAttribute("viewBox", `${p.x - R} ${p.y - R} ${2 * R} ${2 * R}`);
+  svg.style.setProperty("--sw", sw);
+  const fov = 50;
+  svg.innerHTML = `<defs><radialGradient id="coneg" cx="${p.x}" cy="${p.y}" r="${R * .75}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFD15E" stop-opacity=".55"/><stop offset="1" stop-color="#FFD15E" stop-opacity="0"/></radialGradient></defs>
+    <g id="tRot">${floorShapes(f, "mz", panoZones(p))}${floorLinks(f)}
+    ${PANOS.filter(q => q.f === f && q.img && q.id !== p.id).map(q => `<circle class="mdot" cx="${q.x}" cy="${q.y}" r="${R / 26}"/>`).join("")}
+    <g transform="translate(${p.x} ${p.y - R * .56})"><g id="tN"><circle r="${R * .085}" fill="#fff" stroke="#081525" stroke-width="${R / 120}"/><text text-anchor="middle" dominant-baseline="central" font-family="Archivo,sans-serif" font-weight="800" font-size="${R * .11}" fill="#133D6B">N</text></g></g></g>
+    <path class="cone" d="M${p.x} ${p.y} L${p.x + Math.sin(-fov * Math.PI / 180) * R} ${p.y - Math.cos(fov * Math.PI / 180) * R} A${R} ${R} 0 0 1 ${p.x + Math.sin(fov * Math.PI / 180) * R} ${p.y - Math.cos(fov * Math.PI / 180) * R} Z"/>
+    <path d="M0 -13 L9 11 L0 6 L-9 11 Z" fill="#fff" stroke="#FFD15E" stroke-width="2.2" stroke-linejoin="round" transform="translate(${p.x} ${p.y}) scale(${R / 110})" style="filter:drop-shadow(0 0 ${R / 40}px #FFD15E)"/>`;
+  miniFloor = f; miniP = p; lastH = null;
+  const nm = p.name.length > 22 ? p.name.split(" · ")[0].slice(0, 22) + (p.name.split(" · ")[0].length > 22 ? "…" : "") : p.name;
+  $("#tMiniLbl").innerHTML = `<em>${esc(FLOORS[f].key === "PB" ? "PB" : FLOORS[f].key === "E" ? "Entrepiso" : FLOORS[f].label)}</em> · ${esc(nm)}`;
+}
+function miniHeading() {
+  if (!miniP || !viewer || $("#pano").hidden) return;
+  let yaw = 0; try { yaw = viewer.getYaw(); } catch (e) { return; }
+  const off = NORTH[miniP.id];
+  const H = off === null ? 0 : yaw + off;
+  if (lastH !== null && Math.abs(yawNorm(H - lastH)) < .3) return;
+  lastH = H;
+  const g = document.getElementById("tRot"); if (g) g.setAttribute("transform", `rotate(${-H} ${miniP.x} ${miniP.y})`);
+  const n = document.getElementById("tN"); if (n) { n.setAttribute("transform", `rotate(${H})`); n.style.display = off === null ? "none" : ""; }
+  if (!$("#tMap").hidden) mapCone(H, off === null);
+}
+(function loop() { miniHeading(); requestAnimationFrame(loop); })();
+
+/* ---- mapa grande ---- */
+let mapFloor = "pb";
+function mapDraw(f) {
+  mapFloor = f;
+  const F = FLOORS[f], sw = Math.max(F.w, F.h) / 500, svg = $("#tMapSvg"), cur = panoCur;
+  const pts = ZONES.filter(z => z.f === f && POLY[z.id]).flatMap(z => POLY[z.id]).concat(PANOS.filter(p => p.f === f).map(p => [p.x, p.y]));
+  const x0 = Math.min(...pts.map(p => p[0])), x1 = Math.max(...pts.map(p => p[0])), y0 = Math.min(...pts.map(p => p[1])), y1 = Math.max(...pts.map(p => p[1]));
+  const pad = Math.max(x1 - x0, y1 - y0) * .05;
+  svg.setAttribute("viewBox", `${x0 - pad} ${y0 - pad} ${x1 - x0 + 2 * pad} ${y1 - y0 + 2 * pad}`);
+  svg.style.setProperty("--sw", sw); svg.style.setProperty("--fs", `${sw * 7.5}px`);
+  const r = Math.max(F.w, F.h) / 75;
+  svg.innerHTML = `<defs><radialGradient id="coneg2" r=".5"><stop offset="0" stop-color="#FFD15E" stop-opacity=".6"/><stop offset="1" stop-color="#FFD15E" stop-opacity="0"/></radialGradient></defs>
+    ${floorShapes(f, "mz", cur && cur.f === f ? panoZones(cur) : [])}${floorLinks(f)}
+    ${ZONES.filter(z => z.f === f && POLY[z.id] && (z.kind === "expo" || z.kind === "aula")).map(z => `<text class="zl2" x="${z.lp[0]}" y="${z.lp[1]}">${esc(z.short || z.name)}</text>`).join("")}
+    <g id="tMapCone"></g>
+    ${PANOS.filter(p => p.f === f && p.img).map(p => `<g class="pdot${cur && cur.id === p.id ? " cur" : ""}" data-pano="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}"><circle cx="${p.x}" cy="${p.y}" r="${cur && cur.id === p.id ? r * 1.25 : r}"/><title>${esc(p.name)}</title></g>`).join("")}`;
+  $("#tMapTabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === f)));
+  $("#tMapT").textContent = `Mapa · ${F.label}`;
+  requestAnimationFrame(() => { lastH = null; miniHeading(); });
+}
+function mapCone(H, hide) {
+  const g = document.getElementById("tMapCone"), p = panoCur; if (!g) return;
+  if (hide || !p || p.f !== mapFloor) { g.innerHTML = ""; return; }
+  const F = FLOORS[mapFloor], R = Math.max(F.w, F.h) * .09, a = 40 * Math.PI / 180;
+  g.innerHTML = `<path d="M${p.x} ${p.y} L${p.x + Math.sin(-a) * R} ${p.y - Math.cos(a) * R} A${R} ${R} 0 0 1 ${p.x + Math.sin(a) * R} ${p.y - Math.cos(a) * R} Z" fill="url(#coneg2)" transform="rotate(${H} ${p.x} ${p.y})"/>`;
+}
+function openOverlay(id) { ["#tMap", "#tInfo", "#tPlaces"].forEach(s => $(s).hidden = s !== id); const o = $(id); o.hidden = false; (o.querySelector("[data-x]") || o).focus(); }
+function closeOverlays() { let any = false; ["#tMap", "#tInfo", "#tPlaces"].forEach(s => { if (!$(s).hidden) { $(s).hidden = true; any = true; } }); return any; }
+$("#tMini").addEventListener("click", () => { mapDraw(panoCur ? panoCur.f : "pb"); openOverlay("#tMap"); });
+$("#tMapBtn").addEventListener("click", () => { mapDraw(panoCur ? panoCur.f : "pb"); openOverlay("#tMap"); });
+$("#tMapTabs").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) mapDraw(b.dataset.f); });
+$("#tMapSvg").addEventListener("click", e => { const g = e.target.closest("[data-pano]"); if (g) { closeOverlays(); tourGo(g.dataset.pano); } });
+$("#tMapSvg").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { const g = e.target.closest("[data-pano]"); if (g) { e.preventDefault(); closeOverlays(); tourGo(g.dataset.pano); } } });
+$("#tFicha").addEventListener("click", () => { const p = panoCur; closeOverlays(); closePano(); if (p) select(p.zone); });
+document.querySelectorAll("#tMap,#tInfo,#tPlaces").forEach(o => o.addEventListener("click", e => { if (e.target === o || e.target.closest("[data-x]")) o.hidden = true; }));
+
+/* ---- qué se expuso acá ---- */
+function infoFor(p) { return panoZones(p).map(id => byId[id]).filter(Boolean); }
+function infoCount(p) { return infoFor(p).reduce((n, z) => n + ((z.proj && z.proj.length) || (z.who && z.who.length) || 0), 0); }
+$("#tInfoBtn").addEventListener("click", () => {
+  const p = panoCur; if (!p) return;
+  const zs = infoFor(p);
+  $("#tInfoT").innerHTML = `${esc(p.name)}<small>${esc(FLOORS[p.f].label)}${zs[0] ? " · " + esc(zs.map(z => z.name).join(" · ")) : ""}</small>`;
+  $("#tInfoBd").innerHTML = zs.map(z => (z.kind === "expo" ? `<h3 style="font:800 15px var(--f-display);margin:4px 0 8px;color:var(--mostaza)">${esc(z.name)}</h3>` + whoBlock(z) : z.desc ? `<p>${esc(z.desc)}</p>` : "")).join("") || `<p>En este lugar no hubo stands.</p>`;
+  $("#tInfoBd").insertAdjacentHTML("beforeend", `<div class="acts"><button type="button" class="hbtn" id="tInfoMap">${ICON_T.map}<span>Ver en el mapa con fichas</span></button></div>`);
+  $("#tInfoMap").addEventListener("click", () => { closeOverlays(); closePano(); select(p.zone); });
+  openOverlay("#tInfo");
+});
+
+/* ---- recorrido guiado ---- */
+function tourGo(id, from) {
+  const p = panoById(id); if (!p) return;
+  if (!viewer || $("#pano").hidden) return openPano(id);
+  const cur = from || panoCur, back = cur && (GO[id] || []).find(g => g[0] === cur.id);
+  const yaw = back ? yawNorm(back[1] + 180) : (p.yaw || 0);
+  try { viewer.loadScene(id, 0, yaw); } catch (e) { openPano(id); }
+}
+$("#tPrev").addEventListener("click", () => { const i = TOUR.indexOf(panoCur && panoCur.id); if (i > 0) tourGo(TOUR[i - 1]); });
+$("#tNextBtn").addEventListener("click", () => { const i = TOUR.indexOf(panoCur && panoCur.id); if (i < TOUR.length - 1) tourGo(TOUR[i + 1]); });
+$("#tWhere").addEventListener("click", () => { $("#tPlaces").querySelectorAll(".pcard").forEach(c => c.setAttribute("aria-current", String(panoCur && c.dataset.pano === panoCur.id))); openOverlay("#tPlaces"); const c = $("#tPlaces .pcard[aria-current=true]"); if (c) c.scrollIntoView({block:"center"}); });
+$("#tPlaces").addEventListener("click", e => { const c = e.target.closest("[data-pano]"); if (c) { closeOverlays(); tourGo(c.dataset.pano); } });
+$("#tFloors").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; const id = TOUR.find(i => panoById(i).f === b.dataset.f); if (id) tourGo(id); });
+
+/* se engancha al encabezado existente: cada vez que cambia la foto */
+const _panoHeader = panoHeader;
+panoHeader = function (p) {
+  _panoHeader(p);
+  $("#tFloor").textContent = FLOORS[p.f].label;
+  const i = TOUR.indexOf(p.id), nx = panoById(TOUR[i + 1]);
+  $("#tCount").textContent = `${i + 1} de ${TOUR.length}`;
+  $("#tNext").textContent = nx ? `Sigue: ${nx.name}` : "Fin del recorrido";
+  $("#tProg").style.width = `${(i + 1) / TOUR.length * 100}%`;
+  $("#tPrev").disabled = i <= 0; $("#tNextBtn").disabled = i >= TOUR.length - 1;
+  $("#tFloors").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === p.f)));
+  const n = infoCount(p); $("#tInfoN").hidden = !n; $("#tInfoN").textContent = n;
+  miniBuild(p); closeOverlays();
+};
+
+/* primera vez: ayuda corta */
+function tourHint() {
+  let seen = false; try { seen = !!localStorage.getItem("tour-hint"); } catch (e) {}
+  if (seen) return;
+  const h = $("#tHint"); h.hidden = false;
+  const done = () => { h.classList.add("out"); setTimeout(() => h.hidden = true, 450); try { localStorage.setItem("tour-hint", "1"); } catch (e) {} $("#pv").removeEventListener("pointerdown", done); };
+  $("#pv").addEventListener("pointerdown", done); setTimeout(done, 6000);
+}
+document.addEventListener("keydown", e => {
+  if ($("#pano").hidden) return;
+  if (e.key === "Escape" && closeOverlays()) { e.stopImmediatePropagation(); return; }
+  if (!$("#tMap").hidden || !$("#tInfo").hidden || !$("#tPlaces").hidden) return;
+  if (e.key === "PageDown" || (e.key === "ArrowRight" && e.shiftKey)) $("#tNextBtn").click();
+  if (e.key === "PageUp" || (e.key === "ArrowLeft" && e.shiftKey)) $("#tPrev").click();
+}, true);
+
+/* al entrar: el recorrido es lo primero. Un QR de un lugar con foto abre esa foto; sin foto, el mapa como antes. */
+(() => {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const withPano = id && PANOS.find(p => p.img && panoZones(p).includes(id));
+  if (id && byId[id] && !withPano) return;
+  openPano(withPano ? withPano.id : TOUR[0]).then(() => { $("#panoClose").blur(); tourHint(); });
+})();
+
 </script>
 </body>
 </html>
