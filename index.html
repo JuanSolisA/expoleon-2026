@@ -393,11 +393,11 @@ h3{font-family:var(--f-mono);font-weight:500;font-size:11px;letter-spacing:.08em
 .mini .lbl em{font-style:normal;color:var(--mostaza)}
 .mini .exp{position:absolute;right:-6px;top:-6px;width:32px;height:32px;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.4);border-radius:50%;background:var(--hud-2);border:1px solid var(--hud-line);display:grid;place-items:center;color:#fff}
 .mini .exp svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
-.mz{fill:#1c3654;stroke:#2f5379;stroke-width:var(--sw)}
-.mz.circ{fill:#21405f}
-.mz.serv{fill:#15293f}
-.mz.expo{fill:rgba(255,209,94,.24);stroke:#e8b93a}
-.mz.cur{fill:rgba(164,40,47,.62);stroke:#ff7a7a}
+.mz{fill:rgba(28,54,84,.6);stroke:#2f5379;stroke-width:var(--sw)}
+.mz.circ{fill:rgba(33,64,95,.55)}
+.mz.serv{fill:rgba(21,41,63,.6)}
+.mz.expo{fill:rgba(255,209,94,.16);stroke:#e8b93a}
+.mz.cur{fill:rgba(164,40,47,.5);stroke:#ff7a7a}
 .mdot{fill:#8fd3ff;stroke:#081525;stroke-width:var(--sw)}
 .mlink{stroke:rgba(143,211,255,.35);stroke-width:var(--sw);stroke-dasharray:calc(var(--sw)*3) calc(var(--sw)*3);fill:none}
 .cone{fill:url(#coneg)}
@@ -1621,7 +1621,7 @@ function miniBuild(p) {
   svg.style.setProperty("--sw", sw);
   const fov = 50;
   svg.innerHTML = `<defs><radialGradient id="coneg" cx="${p.x}" cy="${p.y}" r="${R * .75}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFD15E" stop-opacity=".55"/><stop offset="1" stop-color="#FFD15E" stop-opacity="0"/></radialGradient></defs>
-    <g id="tRot">${floorShapes(f, "mz", panoZones(p))}${floorLinks(f)}
+    <g id="tRot">${floorShapes(f, "mz", panoZones(p))}<image href="plano-${f}-radar.webp" x="0" y="0" width="${FLOORS[f].w}" height="${FLOORS[f].h}" opacity=".9"/>${floorLinks(f)}
     ${PANOS.filter(q => q.f === f && q.img && q.id !== p.id).map(q => `<circle class="mdot" cx="${q.x}" cy="${q.y}" r="${R / 26}"/>`).join("")}
     <circle id="tNref" cx="${p.x}" cy="${p.y - R * .6}" r="${R / 200}" fill="none"/></g><circle id="tCref" cx="${p.x}" cy="${p.y}" r="${R / 200}" fill="none"/>
     <path class="cone" d="M${p.x} ${p.y} L${p.x + Math.sin(-fov * Math.PI / 180) * R} ${p.y - Math.cos(fov * Math.PI / 180) * R} A${R} ${R} 0 0 1 ${p.x + Math.sin(fov * Math.PI / 180) * R} ${p.y - Math.cos(fov * Math.PI / 180) * R} Z"/>
@@ -1666,7 +1666,7 @@ function mapDraw(f) {
   svg.style.setProperty("--sw", sw); svg.style.setProperty("--fs", `${sw * 7.5}px`);
   const r = Math.max(F.w, F.h) / 75;
   svg.innerHTML = `<defs><radialGradient id="coneg2" r=".5"><stop offset="0" stop-color="#FFD15E" stop-opacity=".6"/><stop offset="1" stop-color="#FFD15E" stop-opacity="0"/></radialGradient></defs>
-    ${floorShapes(f, "mz", cur && cur.f === f ? panoZones(cur) : [])}${floorLinks(f)}
+    ${floorShapes(f, "mz", cur && cur.f === f ? panoZones(cur) : [])}<image href="plano-${f}-radar.webp" x="0" y="0" width="${F.w}" height="${F.h}" opacity=".75"/>${floorLinks(f)}
     ${ZONES.filter(z => z.f === f && POLY[z.id] && (z.kind === "expo" || z.kind === "aula")).map(z => `<text class="zl2" x="${z.lp[0]}" y="${z.lp[1]}">${esc(z.short || z.name)}</text>`).join("")}
     <g id="tMapCone"></g>
     ${PANOS.filter(p => p.f === f && p.img).map(p => `<g class="pdot${cur && cur.id === p.id ? " cur" : ""}" data-pano="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}"><circle cx="${p.x}" cy="${p.y}" r="${cur && cur.id === p.id ? r * 1.25 : r}"/><title>${esc(p.name)}</title></g>`).join("")}`;
